@@ -240,13 +240,13 @@ function openIntro() {
     status: ["i"],
     body: `<div class="notepad-body">- How do data centers affect our environment?
 
-- why those effects effects us?
+- Why do these affect the environment?
 
 - What does it look like in the near future?</div>`,
   });
 }
 
-/* ---------- App 3: Data centers + animation + why ---------- */
+/* ---------- App 3: Data centers ---------- */
 
 function openDataCenters() {
   createWindow({
@@ -268,6 +268,26 @@ function openDataCenters() {
         <p>- Electricity produced irresponsibly harms the environment</p>
       </div>`,
   });
+}
+
+/* ---------- App 4: why does those effects us + animation ---------- */
+
+function openWhy() {
+  createWindow({
+    id: "win-why",
+    title: "why does those effects us - Notepad",
+    width: 440,
+    x: 270,
+    y: 120,
+    menu: ["File", "Edit", "Search", "Help"],
+    status: ["i"],
+    body: `<div class="notepad-body">- Why do these affect the environment?
+- A single base prompt uses 0.15 mL to 45 mL of water
+- If the AI data center is not set up properly
+- That is heavily harmful to nature
+- Most data centers are in the USA
+- The USA is not known for environmentally friendly energy production</div>`,
+  });
 
   createWindow({
     id: "win-animation",
@@ -280,40 +300,6 @@ function openDataCenters() {
         <video src="assets/wmremove-transformed.mp4" autoplay loop muted playsinline></video>
       </div>
       <div class="video-note">Playing silently — no background music.</div>`,
-  });
-
-  createWindow({
-    id: "win-env",
-    title: "Why do these effects affect the environment - Notepad",
-    width: 390,
-    x: Math.min(window.innerWidth - 410, 810),
-    y: 330,
-    menu: ["File", "Edit", "Search", "Help"],
-    status: ["i"],
-    body: `<div class="notepad-body">- A single base prompt uses 0.15 mL to 45 mL of water
-- If the AI data center is not set up properly
-- That is heavily harmful to nature
-- Most data centers are in the USA
-- The USA is not known for environmentally friendly energy production</div>`,
-  });
-}
-
-/* ---------- App 4: why does those effects us ---------- */
-
-function openWhy() {
-  createWindow({
-    id: "win-why",
-    title: "why does those effects us - Notepad",
-    width: 440,
-    x: 270,
-    y: 120,
-    menu: ["File", "Edit", "Search", "Help"],
-    status: ["i"],
-    body: `<div class="notepad-body">- A single base prompt uses 0.15 mL to 45 mL of water
-- If the AI data center is not set up properly
-- That is heavily harmful to nature
-- Most data centers are in the USA
-- The USA is not known for environmentally friendly energy production</div>`,
   });
 }
 
