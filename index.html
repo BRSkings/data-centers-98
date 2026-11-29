@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Centers — Windows 98</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="desktop">
+  <div id="icons" aria-label="Desktop icons">
+    <button class="desktop-icon" data-app="chatgpt" title="Chat GPT">
+      <img src="assets/chatgpt-old.png" alt="">
+      <span>Chat GPT</span>
+    </button>
+    <button class="desktop-icon" data-app="intro" title="introdcion">
+      <img class="notepad-icon" src="assets/notepad.png" alt="">
+      <span>introdcion</span>
+    </button>
+    <button class="desktop-icon" data-app="datacenter" title="Data Centers">
+      <img src="assets/datacenter.png" alt="">
+      <span>Data Centers</span>
+    </button>
+    <button class="desktop-icon" data-app="whattodo" title="what to do now?">
+      <img class="notepad-icon" src="assets/notepad.png" alt="">
+      <span>what to do now?</span>
+    </button>
+    <button class="desktop-icon" data-app="sources" title="Sources">
+      <img class="notepad-icon" src="assets/notepad.png" alt="">
+      <span>Sources</span>
+    </button>
+  </div>
+
+  <div id="windows" aria-live="polite"></div>
+
+  <div id="start-menu" class="start-menu" hidden>
+    <div class="start-menu-banner">Windows<span>98</span></div>
+    <button data-app="chatgpt"><img src="assets/chatgpt-old.png" alt=""> Chat GPT</button>
+    <button data-app="intro"><img class="notepad-icon" src="assets/notepad.png" alt=""> introdcion</button>
+    <button data-app="datacenter"><img src="assets/datacenter.png" alt=""> Data Centers</button>
+    <button data-app="whattodo"><img class="notepad-icon" src="assets/notepad.png" alt=""> what to do now?</button>
+    <button data-app="sources"><img class="notepad-icon" src="assets/notepad.png" alt=""> Sources</button>
+    <hr>
+    <button id="shutdown-btn">Shut Down...</button>
+  </div>
+
+  <div id="shutdown-screen" hidden>
+    <p>It is now safe to turn off your computer.</p>
+    <button id="restart-btn">Restart</button>
+  </div>
+
+  <div id="taskbar">
+    <button id="start-btn"><span class="win-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Start</b></button>
+    <div class="taskbar-divider"></div>
+    <div id="task-buttons"></div>
+    <div id="tray"><span id="clock"></span></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+/* Windows 98 desktop — palette and bevels taken from the Figma
+   "Windows 98 Design System (Community)" window/menu components. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: "MS Sans Serif", Tahoma, "Segoe UI", sans-serif;
+  font-size: 11px;
+  color: #000;
+}
+
+#desktop {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #008080;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ---------- Desktop icons ---------- */
+
+#icons {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 1;
+}
+
+.desktop-icon {
+  width: 82px;
+  padding: 4px 2px 3px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-align: center;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.desktop-icon img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 1px 0 rgba(0,0,0,.45));
+}
+
+.desktop-icon img.notepad-icon { object-fit: cover; object-position: top left; }
+
+.desktop-icon span {
+  padding: 1px 3px;
+  line-height: 1.25;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.desktop-icon.selected span {
+  background: #000080;
+  outline: 1px dotted #fff;
+}
+
+.desktop-icon.selected img { filter: brightness(.7) drop-shadow(1px 1px 0 rgba(0,0,0,.45)); }
+
+/* ---------- Windows ---------- */
+
+.win {
+  position: absolute;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  min-height: 90px;
+  max-height: calc(100vh - 42px);
+}
+
+.win.minimized { display: none; }
+
+.titlebar {
+  height: 20px;
+  flex: 0 0 20px;
+  background: #000080;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 2px 1px 3px;
+  cursor: move;
+}
+
+.win.inactive .titlebar { background: #808080; }
+
+.title-icon { width: 15px; height: 15px; object-fit: contain; image-rendering: pixelated; }
+
+.title-text {
+  flex: 1;
+  font-weight: bold;
+  letter-spacing: .1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.title-buttons { display: flex; gap: 2px; }
+
+.tb {
+  width: 16px;
+  height: 15px;
+  padding: 0;
+  border: 1px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  background: #c0c0c0;
+  box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+  font: bold 10px/11px "MS Sans Serif", Tahoma, sans-serif;
+  color: #000;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.tb:active { border-color: #000000 #ffffff #ffffff #000000; box-shadow: inset 1px 1px #808080; }
+
+.menubar {
+  display: flex;
+  gap: 2px;
+  padding: 2px 3px;
+  border-bottom: 1px solid #808080;
+  flex: 0 0 auto;
+}
+
+.menubar button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  padding: 1px 5px;
+  cursor: pointer;
+}
+.menubar button:hover { background: #000080; color: #fff; }
+
+.win-body {
+  flex: 1 1 auto;
+  margin-top: 3px;
+  background: #fff;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 8px;
+  overflow: auto;
+  min-height: 0;
+}
+
+.notepad-body {
+  font-family: "Lucida Console", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.statusbar {
+  display: flex;
+  gap: 2px;
+  padding-top: 3px;
+  flex: 0 0 auto;
+}
+
+.statusbar span {
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 1px 5px;
+  min-width: 18px;
+}
+
+.statusbar span:last-child { flex: 1; }
+
+/* ---------- App: Chat GPT ---------- */
+
+.chat-log {
+  height: 190px;
+  overflow-y: auto;
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 5px;
+  background: #fff;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.chat-line { margin-bottom: 7px; }
+.chat-line b { display: block; color: #000080; }
+.chat-line.bot b { color: #008000; }
+.chat-line .answer { font-weight: bold; font-size: 12px; }
+
+.chat-controls { display: flex; gap: 4px; margin-top: 6px; }
+
+.chat-controls input {
+  flex: 1;
+  height: 21px;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 1px 4px;
+  font: inherit;
+  background: #fff;
+  user-select: text;
+}
+
+.w98-button {
+  height: 23px;
+  min-width: 70px;
+  border: 2px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+  background: #c0c0c0;
+  font: inherit;
+  padding: 0 10px;
+  cursor: pointer;
+}
+.w98-button:active { border-color: #000000 #ffffff #ffffff #000000; box-shadow: inset 1px 1px #808080; }
+
+.chat-note { margin-top: 6px; color: #444; font-size: 10px; }
+
+/* ---------- App: Data centers ---------- */
+
+.dc-photo { display: block; width: 100%; height: auto; border: 1px solid #808080; }
+.dc-subtitle { margin: 6px 0 4px; font-weight: bold; }
+
+.dc-notes {
+  margin-top: 6px;
+  background: #fff;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 7px 9px;
+  font-family: "Lucida Console", "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.dc-notes p { margin: 0 0 5px; }
+.dc-notes p:last-child { margin-bottom: 0; }
+
+.video-frame { background: #000; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; }
+.video-frame video { display: block; width: 100%; height: auto; background: #000; }
+.video-note { margin-top: 6px; color: #444; font-size: 10px; }
+
+/* ---------- App: Sources ---------- */
+
+.sources-list { margin: 0; padding-left: 18px; line-height: 1.8; }
+.sources-list a { color: #0000ee; text-decoration: underline; }
+.sources-list a:visited { color: #551a8b; }
+.sources-intro { margin: 0 0 8px; }
+
+/* ---------- Taskbar ---------- */
+
+#taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  box-shadow: inset 0 1px #dfdfdf;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 3px;
+  z-index: 10000;
+}
+
+#start-btn {
+  height: 23px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px 0 4px;
+  border: 2px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+  background: #c0c0c0;
+  font: 11px "MS Sans Serif", Tahoma, sans-serif;
+  cursor: pointer;
+}
+#start-btn.open { border-color: #000000 #ffffff #ffffff #000000; box-shadow: inset 1px 1px #808080; }
+
+.win-logo { display: grid; grid-template-columns: 6px 6px; grid-template-rows: 6px 6px; gap: 1px; transform: skewY(-7deg); }
+.win-logo i:nth-child(1) { background: #ff3b30; }
+.win-logo i:nth-child(2) { background: #34c759; }
+.win-logo i:nth-child(3) { background: #007aff; }
+.win-logo i:nth-child(4) { background: #ffcc00; }
+
+.taskbar-divider { width: 2px; height: 20px; border-left: 1px solid #808080; border-right: 1px solid #ffffff; }
+
+#task-buttons { display: flex; gap: 3px; flex: 1; overflow: hidden; }
+
+.task-button {
+  height: 23px;
+  min-width: 100px;
+  max-width: 160px;
+  padding: 0 7px;
+  border: 2px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+  background: #c0c0c0;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.task-button.active { border-color: #000000 #ffffff #ffffff #000000; box-shadow: inset 1px 1px #808080; font-weight: bold; }
+
+#tray {
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 2px 8px;
+  min-width: 68px;
+  text-align: center;
+}
+
+/* ---------- Start menu / shutdown ---------- */
+
+.start-menu {
+  position: absolute;
+  left: 3px;
+  bottom: 30px;
+  width: 190px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+  padding: 3px;
+  z-index: 10001;
+}
+
+.start-menu-banner {
+  background: #000080;
+  color: #fff;
+  font-weight: bold;
+  font-size: 13px;
+  padding: 5px 8px;
+  margin-bottom: 3px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  height: 120px;
+  float: left;
+  width: 24px;
+  text-align: center;
+}
+.start-menu-banner span { color: #c0c0c0; font-size: 10px; }
+
+.start-menu button {
+  display: block;
+  width: calc(100% - 28px);
+  margin-left: 28px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 4px 5px;
+  font: inherit;
+  cursor: pointer;
+}
+.start-menu button:hover { background: #000080; color: #fff; }
+.start-menu button img { width: 16px; height: 16px; vertical-align: middle; margin-right: 6px; image-rendering: pixelated; object-fit: contain; }
+.start-menu button img.notepad-icon { object-fit: cover; object-position: top left; }
+.start-menu hr { clear: both; border: 0; border-top: 1px solid #808080; border-bottom: 1px solid #fff; margin: 4px 2px; }
+
+#shutdown-screen {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 16px;
+  z-index: 20000;
+}
+#shutdown-screen[hidden], .start-menu[hidden] { display: none; }
+
+@media (max-width: 700px) {
+  #icons { gap: 2px; }
+  .desktop-icon { width: 70px; }
+  .desktop-icon img { width: 32px; height: 32px; }
+}

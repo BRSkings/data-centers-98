@@ -1,0 +1,392 @@
+/* Windows 98 desktop behaviour: windows, taskbar, and the five apps. */
+
+const windows = new Map();
+let zTop = 100;
+let winCounter = 0;
+
+const $ = (sel) => document.querySelector(sel);
+
+function clampPos(x, y, width) {
+  return [
+    Math.max(0, Math.min(x, window.innerWidth - Math.min(width, 120))),
+    Math.max(0, Math.min(y, window.innerHeight - 90)),
+  ];
+}
+
+function createWindow({ title, icon = "assets/notepad.png", body, menu = null, status = null, width = 420, x = 200, y = 80, id = null }) {
+  const winId = id || `win-${++winCounter}`;
+  if (windows.has(winId)) {
+    focusWindow(winId);
+    return winId;
+  }
+
+  const [px, py] = clampPos(x, y, width);
+
+  const el = document.createElement("div");
+  el.className = "win inactive";
+  el.id = winId;
+  el.style.width = `${width}px`;
+  el.style.left = `${px}px`;
+  el.style.top = `${py}px`;
+
+  const tbButtons = `
+    <button class="tb" data-action="min" title="Minimize">_</button>
+    <button class="tb" data-action="max" title="Maximize">&#9633;</button>
+    <button class="tb" data-action="close" title="Close">&times;</button>`;
+
+  const menuHtml = menu
+    ? `<div class="menubar">${menu.map((m) => `<button type="button">${m}</button>`).join("")}</div>`
+    : "";
+
+  const statusHtml = status
+    ? `<div class="statusbar">${status.map((s) => `<span>${s}</span>`).join("")}</div>`
+    : "";
+
+  el.innerHTML = `
+    <div class="titlebar">
+      <img class="title-icon" src="${icon}" alt="">
+      <span class="title-text">${title}</span>
+      <div class="title-buttons">${tbButtons}</div>
+    </div>
+    ${menuHtml}
+    <div class="win-body">${body}</div>
+    ${statusHtml}`;
+
+  $("#windows").appendChild(el);
+
+  const taskBtn = document.createElement("button");
+  taskBtn.className = "task-button";
+  taskBtn.textContent = title.replace(/ - Notepad$/, "");
+  taskBtn.addEventListener("click", () => {
+    if (el.classList.contains("minimized")) {
+      el.classList.remove("minimized");
+      focusWindow(winId);
+    } else if (el.classList.contains("active")) {
+      el.classList.add("minimized");
+      setActive(winId, false);
+    } else {
+      focusWindow(winId);
+    }
+  });
+  $("#task-buttons").appendChild(taskBtn);
+
+  windows.set(winId, { el, taskBtn });
+
+  el.addEventListener("pointerdown", () => focusWindow(winId));
+  el.querySelectorAll("[data-action]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const action = btn.dataset.action;
+      if (action === "close") closeWindow(winId);
+      if (action === "min") {
+        el.classList.add("minimized");
+        setActive(winId, false);
+      }
+      if (action === "max") toggleMaximize(winId);
+    });
+  });
+
+  makeDraggable(el);
+  focusWindow(winId);
+  return winId;
+}
+
+function focusWindow(winId) {
+  windows.forEach((w, id) => setActive(id, id === winId));
+  const w = windows.get(winId);
+  if (!w) return;
+  w.el.style.zIndex = ++zTop;
+  if (w.el.classList.contains("minimized")) w.el.classList.remove("minimized");
+}
+
+function setActive(winId, active) {
+  const w = windows.get(winId);
+  if (!w) return;
+  w.el.classList.toggle("active", active);
+  w.el.classList.toggle("inactive", !active);
+  w.taskBtn.classList.toggle("active", active);
+}
+
+function closeWindow(winId) {
+  const w = windows.get(winId);
+  if (!w) return;
+  w.el.remove();
+  w.taskBtn.remove();
+  windows.delete(winId);
+}
+
+function toggleMaximize(winId) {
+  const w = windows.get(winId);
+  if (!w) return;
+  const el = w.el;
+  if (el.dataset.maximized === "true") {
+    ["left", "top", "width", "height"].forEach((p) => {
+      el.style[p] = el.dataset[`prev${p}`] || "";
+    });
+    el.dataset.maximized = "false";
+  } else {
+    el.dataset.prevleft = el.style.left;
+    el.dataset.prevtop = el.style.top;
+    el.dataset.prevwidth = el.style.width;
+    el.dataset.prevheight = el.style.height;
+    el.style.left = "4px";
+    el.style.top = "4px";
+    el.style.width = "calc(100vw - 8px)";
+    el.style.height = "calc(100vh - 42px)";
+    el.dataset.maximized = "true";
+  }
+}
+
+function makeDraggable(el) {
+  const bar = el.querySelector(".titlebar");
+  let dragging = false;
+  let dx = 0;
+  let dy = 0;
+
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".tb")) return;
+    dragging = true;
+    dx = e.clientX - el.offsetLeft;
+    dy = e.clientY - el.offsetTop;
+    bar.setPointerCapture(e.pointerId);
+  });
+  bar.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const x = Math.max(0, Math.min(e.clientX - dx, window.innerWidth - 60));
+    const y = Math.max(0, Math.min(e.clientY - dy, window.innerHeight - 60));
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+  });
+  bar.addEventListener("pointerup", () => { dragging = false; });
+  bar.addEventListener("lostpointercapture", () => { dragging = false; });
+}
+
+/* ---------- App 1: ChatGPT water calculator ---------- */
+
+function estimateWater(prompt) {
+  const chars = prompt.trim().length;
+  if (!chars) return 0;
+  // Map prompt length onto the 0.15–45 mL per-prompt range from the sources.
+  return Math.min(45, 0.15 + chars * 0.06);
+}
+
+function openChat() {
+  const id = createWindow({
+    id: "win-chatgpt",
+    title: "Chat GPT - Water Calculator",
+    icon: "assets/chatgpt-old.png",
+    width: 420,
+    x: 210,
+    y: 70,
+    body: `
+      <div class="chat-log" id="chat-log">
+        <div class="chat-line bot"><b>Chat GPT</b><span>Type a prompt and I'll estimate how much water it consumed.</span></div>
+      </div>
+      <div class="chat-controls">
+        <input id="chat-input" type="text" placeholder="Type your prompt here..." autocomplete="off">
+        <button class="w98-button" id="chat-send">Send</button>
+      </div>
+      <div class="chat-note">Estimate based on the 0.15 mL – 45 mL per-prompt range in the sources. Not a live measurement.</div>`,
+  });
+
+  const log = document.querySelector(`#${id} #chat-log`);
+  const input = document.querySelector(`#${id} #chat-input`);
+  const send = document.querySelector(`#${id} #chat-send`);
+
+  const submit = () => {
+    const text = input.value.trim();
+    if (!text) return;
+    const userLine = document.createElement("div");
+    userLine.className = "chat-line";
+    userLine.innerHTML = `<b>You</b><span></span>`;
+    userLine.querySelector("span").textContent = text;
+    log.appendChild(userLine);
+
+    const botLine = document.createElement("div");
+    botLine.className = "chat-line bot";
+    botLine.innerHTML = `<b>Chat GPT</b><span class="answer"></span>`;
+    botLine.querySelector(".answer").textContent = `~${estimateWater(text).toFixed(2)} mL of water estimated.`;
+    log.appendChild(botLine);
+
+    input.value = "";
+    log.scrollTop = log.scrollHeight;
+  };
+
+  send.addEventListener("click", submit);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); submit(); }
+  });
+}
+
+/* ---------- App 2: introdcion ---------- */
+
+function openIntro() {
+  createWindow({
+    id: "win-intro",
+    title: "introdcion - Notepad",
+    width: 440,
+    x: 240,
+    y: 100,
+    menu: ["File", "Edit", "Search", "Help"],
+    status: ["i"],
+    body: `<div class="notepad-body">-How does Data Centers effect our enviornemnt.
+
+-Why does those effects.
+
+-What does it look like in the near feutrue.</div>`,
+  });
+}
+
+/* ---------- App 3: Data centers + animation + why ---------- */
+
+function openDataCenters() {
+  createWindow({
+    id: "win-datacenter",
+    title: "Data Centers - Window",
+    width: 580,
+    x: 180,
+    y: 45,
+    body: `
+      <img class="dc-photo" src="assets/datacenter.png" alt="Server room in a data center">
+      <div class="dc-subtitle">What the old Notepad says:</div>
+      <div class="dc-notes">
+        <p>- Closed-loop chillers keep the water in — lower consumption</p>
+        <p>- Not always the case</p>
+        <p>- Minority of data centers use a different system: evaporative cooling</p>
+        <p>- Evaporative cooling consumes large chunks of water — harms the environment</p>
+        <p>- No direct statistic on what percent of AI data centers are harmful</p>
+        <p>- Data centers also take large chunks of electricity</p>
+        <p>- Electricity produced wrongly harms the environment</p>
+      </div>`,
+  });
+
+  createWindow({
+    id: "win-animation",
+    title: "Animation",
+    width: 380,
+    x: Math.min(window.innerWidth - 400, 800),
+    y: 60,
+    body: `
+      <div class="video-frame">
+        <video src="assets/wmremove-transformed.mp4" autoplay loop muted playsinline></video>
+      </div>
+      <div class="video-note">Playing silently — no background music.</div>`,
+  });
+
+  createWindow({
+    id: "win-why",
+    title: "Why does this effects the environetment - Notepad",
+    width: 390,
+    x: Math.min(window.innerWidth - 410, 810),
+    y: 330,
+    menu: ["File", "Edit", "Search", "Help"],
+    status: ["i"],
+    body: `<div class="notepad-body">- A single base prompt can cost 0.15 mL to 45 mL of water
+- If the AI data center isn't set properly
+- Heavy harmful to nature
+- Majority of data centers are in USA
+- USA isn't known for environmentally friendly energy production</div>`,
+  });
+}
+
+/* ---------- App 4: what to do now? ---------- */
+
+function openWhatToDo() {
+  createWindow({
+    id: "win-whattodo",
+    title: "what to do now? - Notepad",
+    width: 470,
+    x: 250,
+    y: 130,
+    menu: ["File", "Edit", "Search", "Help"],
+    status: ["i"],
+    body: `<div class="notepad-body">- Not much we can do right now
+- Except hoping companies reach AGI quick and fast one day
+- As soon as companies reach AGI, high demand on AI gets lower
+- Basically said: one AI will replace them all
+- If we slow down developing AI, China and other countries get ahead
+- Just recently China launched Qwen 4 — one of the strongest open source models
+- So we can't really slow down by implementing regulations</div>`,
+  });
+}
+
+/* ---------- App 5: Sources ---------- */
+
+function openSources() {
+  createWindow({
+    id: "win-sources",
+    title: "Sources - Notepad",
+    width: 500,
+    x: 300,
+    y: 170,
+    menu: ["File", "Edit", "Search", "Help"],
+    status: ["i"],
+    body: `
+      <p class="sources-intro">Sources for the information on this desktop:</p>
+      <ol class="sources-list">
+        <li><a href="https://globalrealassets.georgetown.edu/insight/ai-driven-data-center-development/" target="_blank" rel="noopener noreferrer">Georgetown Global Real Assets — AI-driven data center development</a></li>
+        <li><a href="https://greencalculus.com/data/ai-water-usage/" target="_blank" rel="noopener noreferrer">Green Calculus — AI water usage</a></li>
+        <li><a href="https://www.eesi.org/articles/view/data-centers-and-water-consumption" target="_blank" rel="noopener noreferrer">EESI — Data centers and water consumption</a></li>
+        <li><a href="https://www.fwpcoa.org/content.aspx?page_id=5&amp;club_id=859275&amp;item_id=130961" target="_blank" rel="noopener noreferrer">FWPOA — data centers and water</a></li>
+      </ol>`,
+  });
+}
+
+const apps = {
+  chatgpt: openChat,
+  intro: openIntro,
+  datacenter: openDataCenters,
+  whattodo: openWhatToDo,
+  sources: openSources,
+};
+
+/* ---------- Desktop wiring ---------- */
+
+document.querySelectorAll(".desktop-icon").forEach((icon) => {
+  icon.addEventListener("click", () => {
+    document.querySelectorAll(".desktop-icon").forEach((i) => i.classList.remove("selected"));
+    icon.classList.add("selected");
+    apps[icon.dataset.app]();
+  });
+});
+
+const startBtn = $("#start-btn");
+const startMenu = $("#start-menu");
+
+startBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const open = startMenu.hidden;
+  startMenu.hidden = !open;
+  startBtn.classList.toggle("open", open);
+});
+
+startMenu.querySelectorAll("[data-app]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    apps[btn.dataset.app]();
+    startMenu.hidden = true;
+    startBtn.classList.remove("open");
+  });
+});
+
+document.addEventListener("click", (e) => {
+  if (!startMenu.hidden && !startMenu.contains(e.target) && !startBtn.contains(e.target)) {
+    startMenu.hidden = true;
+    startBtn.classList.remove("open");
+  }
+});
+
+$("#shutdown-btn").addEventListener("click", () => {
+  $("#shutdown-screen").hidden = false;
+  startMenu.hidden = true;
+  startBtn.classList.remove("open");
+});
+
+$("#restart-btn").addEventListener("click", () => {
+  $("#shutdown-screen").hidden = true;
+});
+
+function tickClock() {
+  $("#clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+tickClock();
+setInterval(tickClock, 10000);
