@@ -398,6 +398,7 @@ $("#shutdown-btn").addEventListener("click", () => {
 
 $("#restart-btn").addEventListener("click", () => {
   $("#shutdown-screen").hidden = true;
+  playBoot();
 });
 
 /* ---------- Title slide ---------- */
@@ -533,15 +534,34 @@ setInterval(tickClock, 10000);
 
 /* ---------- Boot animation ---------- */
 
-const boot = $("#boot");
+const bootMarkup = `
+  <div class="boot-logo">
+    <div class="boot-flag"><i></i><i></i><i></i><i></i></div>
+    <div class="boot-word">Microsoft</div>
+    <div class="boot-win">Windows<span>98</span></div>
+  </div>
+  <div class="boot-bar"><div class="boot-fill"></div></div>
+  <div class="boot-hint">Starting Windows 98...</div>`;
 
-function endBoot() {
-  if (!boot || boot.classList.contains("done")) return;
-  boot.classList.add("done");
-  setTimeout(() => { boot.remove(); openCover(); }, 480);
+function endBoot(node) {
+  if (!node || node.classList.contains("done")) return;
+  node.classList.add("done");
+  setTimeout(() => { node.remove(); openCover(); }, 480);
 }
-boot.addEventListener("click", endBoot);
-setTimeout(endBoot, 2700);
+
+function playBoot() {
+  if ($("#boot")) return;
+  const node = document.createElement("div");
+  node.id = "boot";
+  node.className = "boot";
+  node.title = "Click to skip";
+  node.innerHTML = bootMarkup;
+  document.body.appendChild(node);
+  node.addEventListener("click", () => endBoot(node));
+  setTimeout(() => endBoot(node), 2700);
+}
+
+playBoot();
 
 /* ---------- Flying Windows screensaver ---------- */
 
@@ -602,7 +622,7 @@ function ssLoop(time) {
 }
 
 function startScreensaver() {
-  if (ssRunning || (boot && document.body.contains(boot))) return;
+  if (ssRunning || $("#boot")) return;
   ssRunning = true;
   ss.hidden = false;
   resizeCanvas();
@@ -618,6 +638,13 @@ function stopScreensaver() {
   cancelAnimationFrame(ssFrameId);
   ss.hidden = true;
 }
+
+$("#replay-boot-btn").addEventListener("click", () => {
+  stopScreensaver();
+  playBoot();
+  startMenu.hidden = true;
+  startBtn.classList.remove("open");
+});
 
 $("#screensaver-btn").addEventListener("click", () => {
   startScreensaver();
