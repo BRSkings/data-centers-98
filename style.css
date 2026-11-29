@@ -396,3 +396,143 @@ html, body {
   .desktop-icon { width: 70px; }
   .desktop-icon img { width: 32px; height: 32px; }
 }
+
+/* ---------- Classic animations ---------- */
+
+@keyframes win-open {
+  0%   { transform: scale(.86) translateY(14px); opacity: .35; }
+  70%  { transform: scale(1.02); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.win.opening { animation: win-open .2s ease-out; }
+
+@keyframes win-min {
+  to { transform: translateY(52vh) scale(.16); opacity: 0; }
+}
+.win.minimizing { animation: win-min .22s ease-in forwards; }
+
+@keyframes win-close {
+  to { transform: scale(.78); opacity: 0; }
+}
+.win.closing { animation: win-close .14s ease-in forwards; }
+
+.win.max-anim {
+  transition: left .18s ease, top .18s ease, width .18s ease, height .18s ease;
+}
+
+.start-menu:not([hidden]) {
+  transform-origin: bottom left;
+  animation: menu-pop .14s steps(5, end);
+}
+@keyframes menu-pop {
+  from { transform: scaleY(.05); opacity: .25; }
+  to   { transform: none; opacity: 1; }
+}
+
+.mini-flag {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 1px;
+  width: 10px;
+  height: 10px;
+  transform: skewY(-8deg);
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.mini-flag i:nth-child(1) { background: #ff3b30; }
+.mini-flag i:nth-child(2) { background: #34c759; }
+.mini-flag i:nth-child(3) { background: #007aff; }
+.mini-flag i:nth-child(4) { background: #ffcc00; }
+
+/* ---------- Windows 98 boot screen ---------- */
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 30000;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  cursor: pointer;
+}
+.boot.done { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+
+.boot-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: boot-fly 1.15s cubic-bezier(.18, .82, .2, 1) both;
+}
+@keyframes boot-fly {
+  0%   { transform: translate(-280px, 150px) scale(.2) rotate(-28deg); opacity: 0; }
+  55%  { transform: translate(24px, -6px) scale(1.14) rotate(5deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+.boot-flag {
+  display: grid;
+  grid-template-columns: repeat(2, 36px);
+  grid-template-rows: repeat(2, 36px);
+  gap: 3px;
+  transform: skewY(-9deg) rotate(-4deg);
+  filter: drop-shadow(0 0 12px rgba(255,255,255,.28));
+  animation: flag-wave 1.5s ease-in-out infinite alternate;
+}
+.boot-flag i:nth-child(1) { background: #ff3b30; }
+.boot-flag i:nth-child(2) { background: #34c759; }
+.boot-flag i:nth-child(3) { background: #007aff; }
+.boot-flag i:nth-child(4) { background: #ffcc00; }
+@keyframes flag-wave {
+  from { transform: skewY(-9deg) rotate(-4deg) scaleY(1); }
+  to   { transform: skewY(-5deg) rotate(3deg) scaleY(1.08); }
+}
+
+.boot-word { font: italic 19px "MS Sans Serif", Tahoma, sans-serif; letter-spacing: 2px; }
+.boot-win { font: bold italic 46px "MS Sans Serif", Tahoma, sans-serif; text-shadow: 3px 3px 0 #000080, 5px 5px 0 rgba(0,0,0,.5); }
+.boot-win span { color: #c0c0c0; font-size: 26px; vertical-align: super; }
+
+.boot-bar {
+  width: 290px;
+  height: 18px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #000000 #000000 #ffffff;
+  padding: 2px;
+}
+.boot-fill {
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(90deg, #000080 0 12px, #1084d0 12px 14px);
+  animation: boot-fill 1.75s steps(18) .55s forwards;
+}
+@keyframes boot-fill { to { width: 100%; } }
+
+.boot-hint { color: #777; font: 11px "MS Sans Serif", Tahoma, sans-serif; animation: hint-pulse 1s steps(2) infinite; }
+@keyframes hint-pulse { 50% { opacity: .35; } }
+
+/* ---------- Flying Windows screensaver ---------- */
+
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 25000;
+  background: #000;
+  cursor: none;
+}
+.screensaver[hidden] { display: none; }
+.screensaver canvas { display: block; width: 100%; height: 100%; }
+.ss-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  text-align: center;
+  color: #555;
+  font: 11px "MS Sans Serif", Tahoma, sans-serif;
+}

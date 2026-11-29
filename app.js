@@ -53,17 +53,22 @@ function createWindow({ title, icon = "assets/notepad.png", body, menu = null, s
     ${statusHtml}`;
 
   $("#windows").appendChild(el);
+  el.classList.add("opening");
+  setTimeout(() => el.classList.remove("opening"), 220);
 
   const taskBtn = document.createElement("button");
   taskBtn.className = "task-button";
   taskBtn.textContent = title.replace(/ - Notepad$/, "");
   taskBtn.addEventListener("click", () => {
     if (el.classList.contains("minimized")) {
-      el.classList.remove("minimized");
+      el.classList.remove("minimized", "minimizing");
+      el.classList.add("opening");
+      setTimeout(() => el.classList.remove("opening"), 220);
       focusWindow(winId);
     } else if (el.classList.contains("active")) {
-      el.classList.add("minimized");
+      el.classList.add("minimizing");
       setActive(winId, false);
+      setTimeout(() => { el.classList.add("minimized"); el.classList.remove("minimizing"); }, 220);
     } else {
       focusWindow(winId);
     }
@@ -79,8 +84,9 @@ function createWindow({ title, icon = "assets/notepad.png", body, menu = null, s
       const action = btn.dataset.action;
       if (action === "close") closeWindow(winId);
       if (action === "min") {
-        el.classList.add("minimized");
+        el.classList.add("minimizing");
         setActive(winId, false);
+        setTimeout(() => { el.classList.add("minimized"); el.classList.remove("minimizing"); }, 220);
       }
       if (action === "max") toggleMaximize(winId);
     });
@@ -110,15 +116,18 @@ function setActive(winId, active) {
 function closeWindow(winId) {
   const w = windows.get(winId);
   if (!w) return;
-  w.el.remove();
+  w.el.classList.add("closing");
   w.taskBtn.remove();
   windows.delete(winId);
+  setTimeout(() => w.el.remove(), 150);
 }
 
 function toggleMaximize(winId) {
   const w = windows.get(winId);
   if (!w) return;
   const el = w.el;
+  el.classList.add("max-anim");
+  setTimeout(() => el.classList.remove("max-anim"), 200);
   if (el.dataset.maximized === "true") {
     ["left", "top", "width", "height"].forEach((p) => {
       el.style[p] = el.dataset[`prev${p}`] || "";
@@ -390,3 +399,110 @@ function tickClock() {
 }
 tickClock();
 setInterval(tickClock, 10000);
+
+/* ---------- Boot animation ---------- */
+
+const boot = $("#boot");
+
+function endBoot() {
+  if (!boot || boot.classList.contains("done")) return;
+  boot.classList.add("done");
+  setTimeout(() => boot.remove(), 480);
+}
+boot.addEventListener("click", endBoot);
+setTimeout(endBoot, 2700);
+
+/* ---------- Flying Windows screensaver ---------- */
+
+const ss = $("#screensaver");
+const canvas = $("#fly-canvas");
+const ctx = canvas.getContext("2d");
+const flagColors = ["#ff3b30", "#34c759", "#007aff", "#ffcc00"];
+let ssRunning = false;
+let ssFrameId = 0;
+let flyingFlags = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function makeFlag() {
+  const size = 26 + Math.random() * 48;
+  return {
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size,
+    vx: 1.1 + Math.random() * 1.9,
+    vy: 0.7 + Math.random() * 1.2,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.012,
+    phase: Math.random() * 6.28,
+  };
+}
+
+function drawFlag(flag, time) {
+  ctx.save();
+  ctx.translate(flag.x, flag.y);
+  ctx.rotate(flag.angle);
+  ctx.transform(1, 0, -0.22 + Math.sin(time * 0.002 + flag.phase) * 0.09, 1, 0, 0);
+  const h = flag.size / 2;
+  const wave = Math.sin(time * 0.003 + flag.phase) * h * 0.12;
+  ctx.fillStyle = flagColors[0]; ctx.fillRect(-h, -h + wave, h - 1, h - 1);
+  ctx.fillStyle = flagColors[1]; ctx.fillRect(1, -h - wave, h - 1, h - 1);
+  ctx.fillStyle = flagColors[2]; ctx.fillRect(-h, 1 + wave, h - 1, h - 1);
+  ctx.fillStyle = flagColors[3]; ctx.fillRect(1, 1 - wave, h - 1, h - 1);
+  ctx.restore();
+}
+
+function ssLoop(time) {
+  if (!ssRunning) return;
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  flyingFlags.forEach((flag) => {
+    flag.x += flag.vx;
+    flag.y += flag.vy;
+    flag.angle += flag.spin;
+    if (flag.x > canvas.width + 90) { flag.x = -90; flag.y = Math.random() * canvas.height; }
+    if (flag.y > canvas.height + 90) { flag.y = -90; flag.x = Math.random() * canvas.width; }
+    drawFlag(flag, time);
+  });
+  ssFrameId = requestAnimationFrame(ssLoop);
+}
+
+function startScreensaver() {
+  if (ssRunning || (boot && document.body.contains(boot))) return;
+  ssRunning = true;
+  ss.hidden = false;
+  resizeCanvas();
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  flyingFlags = Array.from({ length: 22 }, makeFlag);
+  ssFrameId = requestAnimationFrame(ssLoop);
+}
+
+function stopScreensaver() {
+  if (!ssRunning) return;
+  ssRunning = false;
+  cancelAnimationFrame(ssFrameId);
+  ss.hidden = true;
+}
+
+$("#screensaver-btn").addEventListener("click", () => {
+  startScreensaver();
+  startMenu.hidden = true;
+  startBtn.classList.remove("open");
+});
+
+ss.addEventListener("pointerdown", stopScreensaver);
+document.addEventListener("mousemove", stopScreensaver);
+document.addEventListener("keydown", stopScreensaver);
+window.addEventListener("resize", () => { if (ssRunning) resizeCanvas(); });
+
+let idleTimer;
+function resetIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(startScreensaver, 120000);
+}
+["pointerdown", "mousemove", "keydown"].forEach((evt) => document.addEventListener(evt, resetIdle));
+resetIdle();
