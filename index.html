@@ -38,6 +38,17 @@
 
   <div id="windows" aria-live="polite"></div>
 
+  <div id="present-backdrop"></div>
+
+  <div id="present-bar">
+    <button id="present-toggle" class="w98-button">Presentation Mode</button>
+    <span class="present-sep"></span>
+    <button id="slide-prev" class="w98-button" title="Previous slide (Left arrow)">&#9664; Prev</button>
+    <span id="slide-label">Slide 1 of 6</span>
+    <div id="slide-progress"><div id="slide-progress-fill"></div></div>
+    <button id="slide-next" class="w98-button" title="Next slide (Right arrow)">Next &#9654;</button>
+  </div>
+
   <div id="start-menu" class="start-menu" hidden>
     <div class="start-menu-banner">Windows<span>98</span></div>
     <button data-app="chatgpt"><img src="assets/chatgpt-old.png" alt=""> ChatGPT</button>
@@ -47,6 +58,7 @@
     <button data-app="whattodo"><img class="notepad-icon" src="assets/notepad.png" alt=""> what to do now?</button>
     <button data-app="sources"><img class="notepad-icon" src="assets/notepad.png" alt=""> Sources</button>
     <hr>
+    <button id="present-mode-btn"><span class="mini-flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Presentation Mode</button>
     <button id="screensaver-btn"><span class="mini-flag" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Flying Windows...</button>
     <button id="shutdown-btn">Shut Down...</button>
   </div>

@@ -400,6 +400,127 @@ $("#restart-btn").addEventListener("click", () => {
   $("#shutdown-screen").hidden = true;
 });
 
+/* ---------- Title slide ---------- */
+
+function openCover() {
+  if ($("#win-cover")) { focusWindow("win-cover"); return; }
+  createWindow({
+    id: "win-cover",
+    title: "Presentation - Title",
+    icon: "assets/datacenter.png",
+    width: 520,
+    x: Math.max(20, (window.innerWidth - 520) / 2),
+    y: 110,
+    body: `
+      <div class="cover">
+        <div class="cover-kicker">A Windows 98 Presentation</div>
+        <div class="cover-title">Data Centers,<br>AI &amp; the Environment</div>
+        <div class="cover-sub">Water use, electricity, and what comes next</div>
+        <div class="cover-rule"></div>
+        <div class="cover-points">
+          - How do data centers affect our environment?<br>
+          - Why do these affect the environment?<br>
+          - What does the near future look like?<br>
+          - What should we do now?
+        </div>
+        <div class="cover-actions">
+          <button class="w98-button" id="cover-start">Start Presentation &#9654;</button>
+        </div>
+        <div class="cover-foot">Use the bar above, or the arrow keys, to move between slides.</div>
+      </div>`,
+  });
+  $("#cover-start").addEventListener("click", () => {
+    closeWindow("win-cover");
+    enterPresentation();
+  });
+}
+
+/* ---------- Slide deck ---------- */
+
+const slides = [
+  { app: "intro", label: "introduction" },
+  { app: "datacenter", label: "Data Centers" },
+  { app: "why", label: "why does those effects us" },
+  { app: "chatgpt", label: "ChatGPT calculator" },
+  { app: "whattodo", label: "what to do now?" },
+  { app: "sources", label: "Sources" },
+];
+let slideIndex = -1;
+let presenting = false;
+
+function closeAllWindowsNow() {
+  windows.forEach((w) => { w.el.remove(); w.taskBtn.remove(); });
+  windows.clear();
+}
+
+function placeWindowsForSlide(app) {
+  if (app === "why") {
+    const note = windows.get("win-why");
+    const anim = windows.get("win-animation");
+    if (note && anim) {
+      note.el.style.width = "500px";
+      anim.el.style.width = "440px";
+      const total = note.el.offsetWidth + anim.el.offsetWidth + 24;
+      const start = Math.max(20, (window.innerWidth - total) / 2);
+      const top = Math.max(60, (window.innerHeight - 340) / 2);
+      note.el.style.left = `${start}px`;
+      note.el.style.top = `${top}px`;
+      anim.el.style.left = `${start + note.el.offsetWidth + 24}px`;
+      anim.el.style.top = `${top - 30}px`;
+    }
+  } else if (windows.size === 1) {
+    const w = windows.values().next().value;
+    w.el.style.left = `${Math.max(20, (window.innerWidth - w.el.offsetWidth) / 2)}px`;
+    w.el.style.top = `${Math.max(60, (window.innerHeight - w.el.offsetHeight) / 2)}px`;
+  }
+}
+
+function updateSlideBar() {
+  const n = Math.max(1, slideIndex + 1);
+  $("#slide-label").textContent = `Slide ${n} of ${slides.length} — ${slides[slideIndex] ? slides[slideIndex].label : "Title"}`;
+  $("#slide-progress-fill").style.width = `${(n / slides.length) * 100}%`;
+}
+
+function showSlide(i) {
+  slideIndex = (i + slides.length) % slides.length;
+  closeAllWindowsNow();
+  apps[slides[slideIndex].app]();
+  placeWindowsForSlide(slides[slideIndex].app);
+  updateSlideBar();
+}
+
+function enterPresentation() {
+  presenting = true;
+  $("#desktop").classList.add("presenting");
+  $("#present-toggle").classList.add("on");
+  $("#present-toggle").textContent = "Exit Presentation";
+  showSlide(0);
+}
+
+function exitPresentation() {
+  presenting = false;
+  $("#desktop").classList.remove("presenting");
+  $("#present-toggle").classList.remove("on");
+  $("#present-toggle").textContent = "Presentation Mode";
+  updateSlideBar();
+}
+
+$("#present-toggle").addEventListener("click", () => presenting ? exitPresentation() : enterPresentation());
+$("#present-mode-btn").addEventListener("click", () => {
+  enterPresentation();
+  startMenu.hidden = true;
+  startBtn.classList.remove("open");
+});
+$("#slide-next").addEventListener("click", () => presenting ? showSlide(slideIndex + 1) : enterPresentation());
+$("#slide-prev").addEventListener("click", () => presenting ? showSlide(slideIndex - 1) : enterPresentation());
+
+document.addEventListener("keydown", (e) => {
+  if (!presenting) return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); showSlide(slideIndex + 1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); showSlide(slideIndex - 1); }
+  if (e.key === "Escape") exitPresentation();
+});
+
 function tickClock() {
   $("#clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
@@ -413,7 +534,7 @@ const boot = $("#boot");
 function endBoot() {
   if (!boot || boot.classList.contains("done")) return;
   boot.classList.add("done");
-  setTimeout(() => boot.remove(), 480);
+  setTimeout(() => { boot.remove(); openCover(); }, 480);
 }
 boot.addEventListener("click", endBoot);
 setTimeout(endBoot, 2700);
