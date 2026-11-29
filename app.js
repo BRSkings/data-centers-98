@@ -414,7 +414,11 @@ function openCover() {
     body: `
       <div class="cover">
         <div class="cover-kicker">A Windows 98 Presentation</div>
-        <div class="cover-title">Data Centers,<br>AI &amp; the Environment</div>
+        <div class="cover-banner">
+          <img src="assets/pixel-datacenter.png" alt="Pixel-art data center">
+          <div class="cover-banner-shade"></div>
+          <div class="cover-banner-title">Are AI Data Centers<br>Affecting Our<br>Environment?</div>
+        </div>
         <div class="cover-sub">Water use, electricity, and what comes next</div>
         <div class="cover-rule"></div>
         <div class="cover-points">
