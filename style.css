@@ -58,6 +58,22 @@ html, body {
 
 .desktop-icon img.notepad-icon { object-fit: cover; object-position: top left; }
 
+.desktop-flag {
+  display: grid;
+  grid-template-columns: repeat(2, 17px);
+  grid-template-rows: repeat(2, 17px);
+  gap: 2px;
+  width: 36px;
+  height: 36px;
+  transform: skewY(-8deg) rotate(-4deg);
+  filter: drop-shadow(1px 1px 0 rgba(0,0,0,.5));
+}
+.desktop-flag i:nth-child(1) { background: #ff3b30; }
+.desktop-flag i:nth-child(2) { background: #34c759; }
+.desktop-flag i:nth-child(3) { background: #007aff; }
+.desktop-flag i:nth-child(4) { background: #ffcc00; }
+.desktop-icon.selected .desktop-flag { filter: brightness(.7) drop-shadow(1px 1px 0 rgba(0,0,0,.5)); }
+
 .desktop-icon span {
   padding: 1px 3px;
   line-height: 1.25;
@@ -395,6 +411,18 @@ html, body {
   #icons { gap: 2px; }
   .desktop-icon { width: 70px; }
   .desktop-icon img { width: 32px; height: 32px; }
+}
+
+@media (max-height: 700px) {
+  #icons { gap: 1px; }
+  .desktop-icon { padding: 2px 1px; gap: 1px; }
+  .desktop-icon img { width: 30px; height: 30px; }
+  .desktop-flag {
+    grid-template-columns: repeat(2, 14px);
+    grid-template-rows: repeat(2, 14px);
+    width: 30px;
+    height: 30px;
+  }
 }
 
 /* ---------- Classic animations ---------- */

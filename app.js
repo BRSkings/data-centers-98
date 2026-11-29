@@ -353,6 +353,7 @@ const apps = {
   why: openWhy,
   whattodo: openWhatToDo,
   sources: openSources,
+  boot: () => { stopScreensaver(); playBoot(); },
 };
 
 /* ---------- Desktop wiring ---------- */
