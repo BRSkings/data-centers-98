@@ -184,7 +184,7 @@ html, body {
 
 .statusbar span:last-child { flex: 1; }
 
-/* ---------- App: Chat GPT ---------- */
+/* ---------- App: ChatGPT ---------- */
 
 .chat-log {
   height: 190px;

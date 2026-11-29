@@ -182,14 +182,14 @@ function estimateWater(prompt) {
 function openChat() {
   const id = createWindow({
     id: "win-chatgpt",
-    title: "Chat GPT - Water Calculator",
+    title: "ChatGPT - Water Calculator",
     icon: "assets/chatgpt-old.png",
     width: 420,
     x: 210,
     y: 70,
     body: `
       <div class="chat-log" id="chat-log">
-        <div class="chat-line bot"><b>Chat GPT</b><span>Type a prompt and I'll estimate how much water it consumed.</span></div>
+        <div class="chat-line bot"><b>ChatGPT</b><span>Type a prompt and I'll estimate how much water it consumes.</span></div>
       </div>
       <div class="chat-controls">
         <input id="chat-input" type="text" placeholder="Type your prompt here..." autocomplete="off">
@@ -213,8 +213,8 @@ function openChat() {
 
     const botLine = document.createElement("div");
     botLine.className = "chat-line bot";
-    botLine.innerHTML = `<b>Chat GPT</b><span class="answer"></span>`;
-    botLine.querySelector(".answer").textContent = `~${estimateWater(text).toFixed(2)} mL of water estimated.`;
+    botLine.innerHTML = `<b>ChatGPT</b><span class="answer"></span>`;
+    botLine.querySelector(".answer").textContent = `Estimated water use: ~${estimateWater(text).toFixed(2)} mL.`;
     log.appendChild(botLine);
 
     input.value = "";
@@ -227,22 +227,22 @@ function openChat() {
   });
 }
 
-/* ---------- App 2: introdcion ---------- */
+/* ---------- App 2: introduction ---------- */
 
 function openIntro() {
   createWindow({
     id: "win-intro",
-    title: "introdcion - Notepad",
+    title: "introduction - Notepad",
     width: 440,
     x: 240,
     y: 100,
     menu: ["File", "Edit", "Search", "Help"],
     status: ["i"],
-    body: `<div class="notepad-body">-How does Data Centers effect our enviornemnt.
+    body: `<div class="notepad-body">- How do data centers affect our environment?
 
--Why does those effects.
+- why those effects effects us?
 
--What does it look like in the near feutrue.</div>`,
+- What does it look like in the near future?</div>`,
   });
 }
 
@@ -261,11 +261,11 @@ function openDataCenters() {
       <div class="dc-notes">
         <p>- Closed-loop chillers keep the water in — lower consumption</p>
         <p>- Not always the case</p>
-        <p>- Minority of data centers use a different system: evaporative cooling</p>
-        <p>- Evaporative cooling consumes large chunks of water — harms the environment</p>
-        <p>- No direct statistic on what percent of AI data centers are harmful</p>
-        <p>- Data centers also take large chunks of electricity</p>
-        <p>- Electricity produced wrongly harms the environment</p>
+        <p>- A minority of data centers use a different system: evaporative cooling</p>
+        <p>- Evaporative cooling consumes large amounts of water — harms the environment</p>
+        <p>- No direct statistic on what percentage of AI data centers are harmful</p>
+        <p>- Data centers also consume large amounts of electricity</p>
+        <p>- Electricity produced irresponsibly harms the environment</p>
       </div>`,
   });
 
@@ -283,22 +283,41 @@ function openDataCenters() {
   });
 
   createWindow({
-    id: "win-why",
-    title: "Why does this effects the environetment - Notepad",
+    id: "win-env",
+    title: "Why do these effects affect the environment - Notepad",
     width: 390,
     x: Math.min(window.innerWidth - 410, 810),
     y: 330,
     menu: ["File", "Edit", "Search", "Help"],
     status: ["i"],
-    body: `<div class="notepad-body">- A single base prompt can cost 0.15 mL to 45 mL of water
-- If the AI data center isn't set properly
-- Heavy harmful to nature
-- Majority of data centers are in USA
-- USA isn't known for environmentally friendly energy production</div>`,
+    body: `<div class="notepad-body">- A single base prompt uses 0.15 mL to 45 mL of water
+- If the AI data center is not set up properly
+- That is heavily harmful to nature
+- Most data centers are in the USA
+- The USA is not known for environmentally friendly energy production</div>`,
   });
 }
 
-/* ---------- App 4: what to do now? ---------- */
+/* ---------- App 4: why does those effects us ---------- */
+
+function openWhy() {
+  createWindow({
+    id: "win-why",
+    title: "why does those effects us - Notepad",
+    width: 440,
+    x: 270,
+    y: 120,
+    menu: ["File", "Edit", "Search", "Help"],
+    status: ["i"],
+    body: `<div class="notepad-body">- A single base prompt uses 0.15 mL to 45 mL of water
+- If the AI data center is not set up properly
+- That is heavily harmful to nature
+- Most data centers are in the USA
+- The USA is not known for environmentally friendly energy production</div>`,
+  });
+}
+
+/* ---------- App 5: what to do now? ---------- */
 
 function openWhatToDo() {
   createWindow({
@@ -310,16 +329,16 @@ function openWhatToDo() {
     menu: ["File", "Edit", "Search", "Help"],
     status: ["i"],
     body: `<div class="notepad-body">- Not much we can do right now
-- Except hoping companies reach AGI quick and fast one day
-- As soon as companies reach AGI, high demand on AI gets lower
-- Basically said: one AI will replace them all
-- If we slow down developing AI, China and other countries get ahead
-- Just recently China launched Qwen 4 — one of the strongest open source models
-- So we can't really slow down by implementing regulations</div>`,
+- Except hoping companies reach AGI quickly one day
+- Once companies reach AGI, demand for AI will drop
+- Basically, one AI will replace them all
+- If we slow down AI development, China and other countries will get ahead
+- Recently China launched Qwen 4 — one of the strongest open-source models
+- So we can't realistically slow down by implementing regulations</div>`,
   });
 }
 
-/* ---------- App 5: Sources ---------- */
+/* ---------- App 6: Sources ---------- */
 
 function openSources() {
   createWindow({
@@ -345,6 +364,7 @@ const apps = {
   chatgpt: openChat,
   intro: openIntro,
   datacenter: openDataCenters,
+  why: openWhy,
   whattodo: openWhatToDo,
   sources: openSources,
 };
